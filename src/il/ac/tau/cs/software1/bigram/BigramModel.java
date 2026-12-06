@@ -185,7 +185,40 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        String[] newVocabulary;
+        BufferedReader vocabularyReader = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX));
+        try {
+            String header = vocabularyReader.readLine();
+            int vocabularySize = Integer.parseInt(header.substring(0, header.indexOf(' ')));
+            newVocabulary = new String[vocabularySize];
+            for (int i = 0; i < vocabularySize; i++) {
+                String line = vocabularyReader.readLine();
+                int commaIndex = line.indexOf(',');
+                int index = Integer.parseInt(line.substring(0, commaIndex));
+                newVocabulary[index] = line.substring(commaIndex + 1);
+            }
+        } finally {
+            vocabularyReader.close();
+        }
+
+        int[][] newCounts = new int[newVocabulary.length][newVocabulary.length];
+        BufferedReader countsReader = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX));
+        try {
+            String line;
+            while ((line = countsReader.readLine()) != null) {
+                int commaIndex = line.indexOf(',');
+                int colonIndex = line.indexOf(':');
+                int i = Integer.parseInt(line.substring(0, commaIndex));
+                int j = Integer.parseInt(line.substring(commaIndex + 1, colonIndex));
+                int count = Integer.parseInt(line.substring(colonIndex + 1));
+                newCounts[i][j] = count;
+            }
+        } finally {
+            countsReader.close();
+        }
+
+        mVocabulary = newVocabulary;
+        mBigramCounts = newCounts;
     }
 
     /*
